@@ -26,8 +26,11 @@ func (r *Router) Route(model string) (provider.Provider, error) {
 	case strings.HasPrefix(model, "claude-"):
 		return r.get("anthropic")
 
+	case strings.HasPrefix(model, "gemini-"):
+		return r.get("gemini")
+
 	default:
-		return nil, fmt.Errorf("router: unknown model %q", model)
+		return nil, fmt.Errorf("router: unknown model %q — use gpt-*, claude-*, or gemini-*", model)
 	}
 }
 
