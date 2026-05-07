@@ -1,9 +1,25 @@
 package proxy
 
+import (
+	"encoding/json"
+	"net/http"
+)
+
 type Proxy struct {
 	router *Router
 }
 
 func NewProxy(router *Router) *Proxy {
 	return &Proxy{router: router}
+}
+
+// Unified error response format
+type errorResponse struct {
+	Error string `+"`"+`json:"error"`+"`"+`
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(errorResponse{Error: msg})
 }
