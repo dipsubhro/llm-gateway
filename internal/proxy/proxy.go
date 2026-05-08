@@ -38,11 +38,30 @@ func (p *Proxy) HandleChat(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "messages cannot be empty")
 		return
 	}
+
+	// Route to correct provider
+	prov, err := p.router.Route(req.Model)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// Call provider
+	resp, err := prov.Chat(r.Context(), &req)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err.Error())
+		return
+	}
+
+	// Return unified response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(resp)
 }
 
 // Unified error response format
 type errorResponse struct {
-	Error string `+"`"+`json:"error"`+"`"+`
+	Error string `json:"error"`
 }
 
 func writeError(w http.ResponseWriter, status int, msg string) {
