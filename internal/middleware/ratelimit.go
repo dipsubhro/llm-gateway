@@ -33,3 +33,32 @@ func (b *bucket) allow() bool {
 	}
 	return false
 }
+
+type RateLimitMiddleware struct {
+	buckets    sync.Map
+	maxTokens  float64
+	refillRate float64
+}
+
+// maxRequests = max burst, refillRate = requests per second
+func NewRateLimit(maxRequests int, refillRate float64) *RateLimitMiddleware {
+	return &RateLimitMiddleware{
+		maxTokens:  float64(maxRequests),
+		refillRate: refillRate,
+	}
+}
+
+func (rl *RateLimitMiddleware) getBucket(key string) *bucket {
+	val, ok := rl.buckets.Load(key)
+	if !ok {
+		b := &bucket{
+			tokens:     rl.maxTokens,
+			maxTokens:  rl.maxTokens,
+			refillRate: rl.refillRate,
+			lastRefill: time.Now(),
+		}
+		rl.buckets.Store(key, b)
+		return b
+	}
+	return val.(*bucket)
+}
