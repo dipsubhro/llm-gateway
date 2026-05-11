@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -61,4 +63,19 @@ func (rl *RateLimitMiddleware) getBucket(key string) *bucket {
 		return b
 	}
 	return val.(*bucket)
+}
+
+func (rl *RateLimitMiddleware) Wrap(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Rate limit per API key
+		apiKey := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+
+		b := rl.getBucket(apiKey)
+		if !b.allow() {
+			writeJSON(w, http.StatusTooManyRequests, "rate limit exceeded, slow down")
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
