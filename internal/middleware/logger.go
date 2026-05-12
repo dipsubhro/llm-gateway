@@ -18,3 +18,9 @@ func (rw *responseWriter) WriteHeader(code int) {
 	rw.statusCode = code
 	rw.ResponseWriter.WriteHeader(code)
 }
+
+type LoggerMiddleware struct{}
+
+func NewLogger() *LoggerMiddleware {
+	return &LoggerMiddleware{}
+}
