@@ -1,8 +1,12 @@
 package middleware
 
 import (
+	"log/slog"
 	"net/http"
+	"os"
 )
+
+var logger = slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
 // Wraps ResponseWriter to capture status code
 type responseWriter struct {
